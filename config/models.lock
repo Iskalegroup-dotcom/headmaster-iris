@@ -1,0 +1,67 @@
+# The models Iris downloads during onboarding (config/models.lock).
+#
+# Parsed by swift/Sources/SkyfallOnboarding/ModelsLock.swift: section headers
+# (`[model]`, `[voice]`), then one `key: value` block per artifact. Required
+# keys: id, name, dest, url, sha256, bytes; optional:
+# archive (a tar.bz2 whose single top-level directory is extracted into
+# `dest`), gated (Hugging Face token required). An artifact of several files
+# has one `file: <name> <sha256> <bytes>` line per file instead of sha256 and
+# bytes: `url` is then the folder they come from, `dest` the one they land in. `dest` is relative to the
+# model root (~/Library/Application Support/Cortex/models). license and
+# license_url are the record of where each file comes from: the app does not read
+# them, and the texts are in THIRD_PARTY_NOTICES.md.
+#
+# The Hugging Face URLs are pinned to one full commit, so a later upload cannot
+# break the hash check of a shipped app. To move to a new one, change the
+# revision, sha256 and bytes together. Never use a file of the sherpa-onnx
+# "asr-models" release: its files are replaced in place (Parakeet's was on
+# 2026-12-25). The runtime is a GitHub release asset, which its publisher could
+# replace too; no copy with the same bytes is known at a fixed address.
+#
+# The model SHA-256 equals the locally verified copy:
+#   shasum -a 256 models/gemma-4-E2B-skyfall_coreai_4k.litertlm
+
+[model]
+id: gemma-4-E2B-skyfall_coreai_4k
+name: Iris Chef’s Kiss
+dest: gemma-4-E2B-skyfall_coreai_4k.litertlm
+url: https://huggingface.co/KamilPyc/gemma-4-E2B-skyfall-coreai/resolve/3b011f7cc4efee7ea2b7d17cc629ec04f8060104/gemma-4-E2B-skyfall_coreai_4k.litertlm
+sha256: 205e18aeb786ebbc435af080a42545948f90e974969baae90482993c3fc57278
+bytes: 3193123456
+license: Apache-2.0
+license_url: https://huggingface.co/KamilPyc/gemma-4-E2B-skyfall-coreai#licence
+gated: false
+
+[voice]
+id: sherpa-onnx-runtime
+name: sherpa-onnx runtime (macOS arm64, shared)
+dest: voice/sherpa-onnx
+url: https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-osx-arm64-shared.tar.bz2
+sha256: c90764fa60b1a9df34e67e2770a41d1f55e7e412c0f8a38cf43415b5ab8e028e
+bytes: 32212661
+license: Apache-2.0
+license_url: https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/LICENSE
+gated: false
+archive: sherpa-onnx-v2.0.4-osx-arm64-shared.tar.bz2
+
+id: parakeet-tdt-0.6b-v3-int8
+name: Parakeet TDT 0.6B v3 (int8)
+dest: voice/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
+url: https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/47ae16ffe8296c615b38407145d645adf5f9e8c0
+file: tokens.txt d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d 93939
+file: joiner.int8.onnx cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98 6355277
+file: decoder.int8.onnx 0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5 11845274
+file: encoder.int8.onnx 269c3819b33395c9a85b68afa6378d76cb52ccb2f38cb9e657285c23e0a1ebe8 653312901
+license: CC-BY-4.0 (model weights), Apache-2.0 (packaging)
+license_url: https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/LICENSE
+gated: false
+
+id: silero-vad-v5
+name: Silero VAD v5
+dest: voice/silero_vad_v5.onnx
+url: https://huggingface.co/csukuangfj/vad/resolve/fba88cd2e921609e7675c3aaf51e0b9b295da4bc/silero_vad_v5.onnx
+sha256: 6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396
+bytes: 2313101
+license: MIT
+license_url: https://github.com/snakers4/silero-vad/blob/master/LICENSE
+gated: false

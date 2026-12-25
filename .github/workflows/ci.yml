@@ -1,0 +1,51 @@
+name: CI
+
+# Build and test only. Nothing here signs, notarizes, releases or publishes,
+# and no step reads a secret.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older run; every other run is a
+# group of its own.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    # GitHub's hosted macOS 27 image (Apple silicon). swift/Package.swift
+    # needs macOS 27 and Swift tools 6.4, which the macos-26 images lack.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The app is built with Xcode 27.3 locally. The image's default Xcode is
+      # older, so pick 27.3 when the image has it and say what is in use.
+      - name: Toolchain
+        run: |
+          if [ -d /Applications/Xcode_27.3.app ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_27.3.app/Contents/Developer
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Build (release)
+        working-directory: swift
+        run: swift build -c release
+
+      - name: Test
+        working-directory: swift
+        # One at a time: the latency tests measure real time, and a small
+        # runner misses their limits when every test competes for it.
+        run: swift test --no-parallel
